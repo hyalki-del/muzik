@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USD Maaş, Bordro & İşten Çıkış Hesaplayıcı</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f6f8fa;
+      color: #1f2937;
+      padding: 24px 16px;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 560px) {
+      .inputs { grid-template-columns: 1fr; }
+      .full-width { grid-column: auto; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 15px;
+      background: #ffffff;
+      color: #111827;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #111827;
+    }
+
+    .info-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f3f4f6;
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    .result-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+
+    .result-title {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 2px;
+    }
+
+    .result-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #1e3a8a;
+    }
+
+    .pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    button.action-btn {
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.action-btn:hover {
+      border-color: #111827;
+    }
+
+    .detail-panel {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .detail-panel.open {
+      display: block;
+    }
+
+    .report-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    pre.plain-report {
+      margin: 0;
+      padding: 14px;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .wrap {
+        max-width: 100%;
+      }
+
+      .card {
+        border: none;
+        padding: 0;
+      }
+
+      .top-bar,
+      .inputs,
+      .info-bar,
+      .result-box,
+      .report-toolbar,
+      .section:not(.active) {
+        display: none !important;
+      }
+
+      .detail-panel {
+        display: block !important;
+        margin-top: 0;
+      }
+
+      pre.plain-report {
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid #d1d5db;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-bar">
+        <h1 id="pageTitle">USD Maaş & Bordro Hesaplayıcı</h1>
+        <div class="nav-tabs">
+          <button type="button" class="nav-btn active" id="tabBordro" onclick="switchSection('bordro')">
+            Bordro Hesabı
+          </button>
+          <button type="button" class="nav-btn" id="tabCikis" onclick="switchSection('cikis')">
+            İşten Çıkış & Alacaklar
+          </button>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 1: BORDRO HESAPLAYICI -->
+      <div class="section active" id="secBordro">
+        <div class="inputs">
+          <div class="full-width">
+            <label for="bordroBaslik">Başlık (İsteğe Bağlı)</label>
+            <input id="bordroBaslik" type="text" oninput="calculateBordro()" />
+          </div>
+          <div>
+            <label for="usdtry">USD/TRY Satış Kuru</label>
+            <input id="usdtry" type="number" step="0.0001" oninput="calculateBordro()" />
+          </div>
+          <div>
+            <label for="maasUsd">Net Maaş (USD)</label>
+            <input id="maasUsd" type="number" step="0.01" oninput="calculateBordro()" />
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div>
+            <div class="result-title">Net Maaş (USD)</div>
+            <div class="result-val" id="usdOut">$0,00</div>
+          </div>
+          <div class="actions">
+            <div class="pill" id="tlOut">Eline Geçen Net: 0,00 TL</div>
+            <button type="button" class="action-btn" onclick="toggleDetail('bordroDetail')">Detay</button>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="bordroDetail">
+          <div class="report-toolbar">
+            <button type="button" class="action-btn" onclick="printSection('bordroDetail')">Yazdır / PDF Kaydet</button>
+          </div>
+          <pre class="plain-report" id="bordroReport"></pre>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 2: İŞTEN ÇIKIŞ & ALACAKLAR HESAPLAYICI -->
+      <div class="section" id="secCikis">
+        <div class="inputs">
+          <div class="full-width">
+            <label for="cikisBaslik">Başlık (İsteğe Bağlı)</label>
+            <input id="cikisBaslik" type="text" oninput="calculateCikis()" />
+          </div>
+          <div class="full-width">
+            <label for="cikisSenaryo">Çıkış Senaryosu</label>
+            <select id="cikisSenaryo" onchange="calculateCikis()">
+              <option value="fesih">İşveren Feshi (Kod 04 / Kod 17)</option>
+              <option value="ikale">İkale / Anlaşmalı Ayrılık (Kod 22)</option>
+            </select>
+          </div>
+          <div>
+            <label for="iseGirisTarihi">İşe Giriş Tarihi</label>
+            <input id="iseGirisTarihi" type="date" onchange="calculateCikis()" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="istenCikisTarihi">İşten Çıkış Tarihi</label>
+            <input id="istenCikisTarihi" type="date" onchange="calculateCikis()" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="cikisKur">USD/TRY Satış Kuru</label>
+            <input id="cikisKur" type="number" step="0.0001" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="cikisMaasUsd">Aylık Net Maaş (USD)</label>
+            <input id="cikisMaasUsd" type="number" step="0.01" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="kidemTavan">Aylık Kıdem Tazminatı Tavanı (TL)</label>
+            <input id="kidemTavan" type="number" step="0.01" value="73729.87" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="izinGun">Kalan Yıllık İzin (Gün)</label>
+            <input id="izinGun" type="number" step="0.5" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="yanHakGun">Yemek & Yakıt Alacak Günü (Gün)</label>
+            <input id="yanHakGun" type="number" step="1" min="0" value="30" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="sonMaasNet">Son Maaş Net (TL)</label>
+            <input id="sonMaasNet" type="number" step="0.01" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="issizlikAylik">Aylık İşsizlik Maaşı (TL)</label>
+            <input id="issizlikAylik" type="number" step="0.01" oninput="calculateCikis()" />
+          </div>
+          <div>
+            <label for="gssAylik">Aylık GSS Prim Yükü (TL)</label>
+            <input id="gssAylik" type="number" step="0.01" oninput="calculateCikis()" />
+          </div>
+        </div>
+
+        <div class="info-bar" id="tenureSummary">
+          Çalışma Günü: 0 gün (0,00 yıl) | İhbar Süresi: 0 hafta | Hesaplanan Brüt: 0,00 TL
+        </div>
+
+        <div class="result-box">
+          <div>
+            <div class="result-title" id="cikisMainTitle">Toplam Net Alacak & 10 Ay İşsizlik (Kod 04 / Kod 17)</div>
+            <div class="result-val" id="cikisMainOut">0,00 TL</div>
+          </div>
+          <div class="actions">
+            <div class="pill" id="cikisSideOut">10 Ay İşsizlik: 0,00 TL</div>
+            <button type="button" class="action-btn" onclick="toggleDetail('cikisDetail')">Detay</button>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="cikisDetail">
+          <div class="report-toolbar">
+            <button type="button" class="action-btn" onclick="printSection('cikisDetail')">Yazdır / PDF Kaydet</button>
+          </div>
+          <pre class="plain-report" id="cikisReport"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      yolYardimiNet: 10833.33,
+      sodexoYemekNet: 15600.00,
+      sigortaNet: 16007.26,
+      sgkTavani: 297270.00,
+      sgkIsciOran: 0.14,
+      issizlikIsciOran: 0.01,
+      gvOran: 0.35,
+      dvOran: 0.00759,
+      issizlikAySayisi: 10,
+      gssAySayisi: 10
+    };
+
+    function tl(val) {
+      return Number(val || 0).toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " TL";
+    }
+
+    function usd(val) {
+      return "$" + Number(val || 0).toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function getNum(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function getStr(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.value || "") : "";
+    }
+
+    function switchSection(target) {
+      const isBordro = target === "bordro";
+      document.getElementById("secBordro").classList.toggle("active", isBordro);
+      document.getElementById("secCikis").classList.toggle("active", !isBordro);
+      document.getElementById("tabBordro").classList.toggle("active", isBordro);
+      document.getElementById("tabCikis").classList.toggle("active", !isBordro);
+      setText("pageTitle", isBordro ? "USD Maaş & Bordro Hesaplayıcı" : "İşten Çıkış & Alacaklar Hesaplayıcı");
+    }
+
+    function toggleDetail(panelId) {
+      const el = document.getElementById(panelId);
+      if (el) el.classList.toggle("open");
+    }
+
+    function printSection(panelId) {
+      const panel = document.getElementById(panelId);
+      if (panel && !panel.classList.contains("open")) {
+        panel.classList.add("open");
+      }
+      window.print();
+    }
+
+    function solveGross(hedefNetToplam) {
+      if (hedefNetToplam <= 0) {
+        return { brut: 0, sgkIsci: 0, issizlikIsci: 0, gv: 0, dv: 0 };
+      }
+
+      let low = hedefNetToplam;
+      let high = hedefNetToplam * 2.5;
+      let brut = hedefNetToplam;
+
+      for (let i = 0; i < 60; i++) {
+        brut = (low + high) / 2;
+        const sgkMatrah = Math.min(brut, CONFIG.sgkTavani);
+        const sgkIsci = sgkMatrah * CONFIG.sgkIsciOran;
+        const issizlikIsci = sgkMatrah * CONFIG.issizlikIsciOran;
+        const gvMatrah = Math.max(0, brut - (sgkIsci + issizlikIsci));
+        const gv = gvMatrah * CONFIG.gvOran;
+        const dv = brut * CONFIG.dvOran;
+        const net = brut - (sgkIsci + issizlikIsci + gv + dv);
+
+        if (net < hedefNetToplam) {
+          low = brut;
+        } else {
+          high = brut;
+        }
+      }
+
+      const sgkMatrah = Math.min(brut, CONFIG.sgkTavani);
+      const sgkIsci = sgkMatrah * CONFIG.sgkIsciOran;
+      const issizlikIsci = sgkMatrah * CONFIG.issizlikIsciOran;
+      const gvMatrah = Math.max(0, brut - (sgkIsci + issizlikIsci));
+      const gv = gvMatrah * CONFIG.gvOran;
+      const dv = brut * CONFIG.dvOran;
+
+      return { brut, sgkIsci, issizlikIsci, gv, dv };
+    }
+
+    function computeBordroFromUsd(kur, maasUsd) {
+      const bazMaasNetTl = maasUsd * kur;
+      const eleGecenBankaNetTl = bazMaasNetTl > 0 ? (bazMaasNetTl + CONFIG.yolYardimiNet) : 0;
+      const bordroNetOdenecek = eleGecenBankaNetTl > 0 ? (eleGecenBankaNetTl + CONFIG.sigortaNet) : 0;
+      const toplamNetTahakkuk = bordroNetOdenecek > 0 ? (bordroNetOdenecek + CONFIG.sodexoYemekNet) : 0;
+
+      const b = solveGross(toplamNetTahakkuk);
+      const toplamSgk = b.sgkIsci + b.issizlikIsci;
+      const toplamVergi = b.gv + b.dv;
+      const toplamFayda = eleGecenBankaNetTl > 0
+        ? (CONFIG.yolYardimiNet + CONFIG.sodexoYemekNet + CONFIG.sigortaNet)
+        : 0;
+
+      return {
+        bazMaasNetTl,
+        eleGecenBankaNetTl,
+        bordroNetOdenecek,
+        toplamNetTahakkuk,
+        brut: b.brut,
+        sgkIsci: b.sgkIsci,
+        issizlikIsci: b.issizlikIsci,
+        toplamSgk,
+        gv: b.gv,
+        dv: b.dv,
+        toplamVergi,
+        toplamFayda
+      };
+    }
+
+    function calculateBordro() {
+      const baslik = getStr("bordroBaslik").trim();
+      const kur = getNum("usdtry");
+      const maasUsd = getNum("maasUsd");
+
+      const calc = computeBordroFromUsd(kur, maasUsd);
+
+      setText("usdOut", usd(maasUsd));
+      setText("tlOut", `Eline Geçen Net: ${tl(calc.eleGecenBankaNetTl)}`);
+
+      const lines = [];
+      if (baslik) {
+        lines.push(baslik);
+        lines.push("=".repeat(Math.max(baslik.length, 60)));
+        lines.push("");
+      }
+
+      lines.push(
+        "BORDRO VE MAAŞ DETAY RAPORU",
+        "============================================================",
+        "[ÜCRET ÖZETİ]",
+        `- Net Maaş (USD)                  : ${usd(maasUsd)}`,
+        `- USD/TRY Satış Kuru              : ${kur.toLocaleString("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} TL`,
+        `- Baz Net Maaş Karşılığı          : ${tl(calc.bazMaasNetTl)}`,
+        `- Eline Geçen Net Ücret (Banka)   : ${tl(calc.eleGecenBankaNetTl)} (ulaşım yardımı dahil)`,
+        `- Bordro Net Ödenecek             : ${tl(calc.bordroNetOdenecek)}`,
+        `- Toplam Brüt Ücret               : ${tl(calc.brut)}`,
+        "",
+        "[SGK VE VERGİ KESİNTİLERİ]",
+        `- SGK İşçi Primi                  : ${tl(calc.sgkIsci)}`,
+        `- İşsizlik Sigortası İşçi Primi   : ${tl(calc.issizlikIsci)}`,
+        `- SGK'ya Ödenen Toplam Tutar      : ${tl(calc.toplamSgk)}`,
+        `- Gelir Vergisi                   : ${tl(calc.gv)}`,
+        `- Damga Vergisi                   : ${tl(calc.dv)}`,
+        `- Toplam Vergi Kesintisi          : ${tl(calc.toplamVergi)}`,
+        "",
+        "[FAYDALAR VE YAN HAKLAR]",
+        `- Ulaşım / Yakıt Yardımı          : ${tl(calc.eleGecenBankaNetTl > 0 ? CONFIG.yolYardimiNet : 0)} (bir sonraki maaşla ödenir)`,
+        `- Yemek Yardımı (Sodexo Kartı)    : ${tl(calc.eleGecenBankaNetTl > 0 ? CONFIG.sodexoYemekNet : 0)} (bir sonraki maaşla ödenir)`,
+        `- Sağlık Sigortası (Sigorta Firm) : ${tl(calc.eleGecenBankaNetTl > 0 ? CONFIG.sigortaNet : 0)}`,
+        `- Toplam Fayda / Yan Haklar       : ${tl(calc.toplamFayda)}`
+      );
+
+      setText("bordroReport", lines.join("\n"));
+    }
+
+    function parseIsoDateLocal(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return null;
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return null;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (!y || !m || !d) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function calculateByDays(startStr, endStr) {
+      const start = parseIsoDateLocal(startStr);
+      const end = parseIsoDateLocal(endStr);
+
+      if (!start || !end || end <= start) {
+        return { valid: false, days: 0, years: 0, noticeWeeks: 0 };
+      }
+
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const days = Math.round((end.getTime() - start.getTime()) / msPerDay);
+      const years = days / 365;
+
+      let noticeWeeks = 0;
+      if (days >= 1095) {
+        noticeWeeks = 8;
+      } else if (days >= 547.5) {
+        noticeWeeks = 6;
+      } else if (days >= 180) {
+        noticeWeeks = 4;
+      } else if (days >= 42) {
+        noticeWeeks = 2;
+      }
+
+      return { valid: true, days, years, noticeWeeks };
+    }
+
+    function calculateCikis() {
+      const baslik = getStr("cikisBaslik").trim();
+      const senaryo = getStr("cikisSenaryo") || "fesih";
+      const startStr = getStr("iseGirisTarihi");
+      const endStr = getStr("istenCikisTarihi");
+      const kur = getNum("cikisKur");
+      const maasUsd = getNum("cikisMaasUsd");
+      const tavan = getNum("kidemTavan");
+      const izinGun = getNum("izinGun");
+      const yanHakGun = Math.max(0, getNum("yanHakGun"));
+      const sonMaasNet = getNum("sonMaasNet");
+      const issizlikAylik = getNum("issizlikAylik");
+      const gssAylik = getNum("gssAylik");
+
+      const bordroCalc = computeBordroFromUsd(kur, maasUsd);
+      const brut = bordroCalc.brut;
+
+      const dayCalc = calculateByDays(startStr, endStr);
+      const calismaGunu = dayCalc.days;
+      const kidemYili = dayCalc.years;
+      const ihbarHaftasi = dayCalc.noticeWeeks;
+      const ihbarGun = ihbarHaftasi * 7;
+
+      setText(
+        "tenureSummary",
+        `Çalışma Günü: ${calismaGunu} gün (${kidemYili.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} yıl) | İhbar Süresi: ${ihbarHaftasi} hafta (${ihbarGun} gün) | Hesaplanan Brüt: ${tl(brut)}`
+      );
+
+      const kidemBrut = Math.max(0, kidemYili * tavan);
+      const kidemDv = kidemBrut * CONFIG.dvOran;
+      const kidemNet = kidemBrut - kidemDv;
+
+      const ihbarBrut = brut > 0 && ihbarGun > 0 ? (brut / 30) * ihbarGun : 0;
+      const ihbarVergiKesinti = ihbarBrut * (CONFIG.gvOran + CONFIG.dvOran);
+      const ihbarNet = ihbarBrut - ihbarVergiKesinti;
+
+      const izinBrut = brut > 0 && izinGun > 0 ? (brut / 30) * izinGun : 0;
+      const izinNet = izinBrut * (1 - (CONFIG.gvOran + CONFIG.dvOran));
+
+      // Yemek ve yakıt/ulaşım yardımı gün bazında (aylık / 30 * gün) hesaplanır
+      const yemekAlacakNet = yanHakGun > 0 ? (CONFIG.sodexoYemekNet / 30) * yanHakGun : 0;
+      const yakitAlacakNet = yanHakGun > 0 ? (CONFIG.yolYardimiNet / 30) * yanHakGun : 0;
+
+      const temelAlacakToplam = kidemNet + ihbarNet + izinNet + sonMaasNet + yemekAlacakNet + yakitAlacakNet;
+
+      const sideEl = document.getElementById("cikisSideOut");
+      const lines = [];
+      if (baslik) {
+        lines.push(baslik);
+        lines.push("=".repeat(Math.max(baslik.length, 60)));
+        lines.push("");
+      }
+
+      if (senaryo === "fesih") {
+        const issizlikToplamHak = issizlikAylik * CONFIG.issizlikAySayisi;
+        const gssToplamYuk = 0;
+        const genelNetToplam = temelAlacakToplam + issizlikToplamHak;
+
+        setText("cikisMainTitle", "Toplam Net Alacak & 10 Ay İşsizlik (Kod 04 / Kod 17)");
+        setText("cikisMainOut", tl(genelNetToplam));
+        if (sideEl) {
+          sideEl.className = "pill";
+          sideEl.textContent = `10 Ay İşsizlik: ${tl(issizlikToplamHak)} | GSS: Muaf`;
+        }
+
+        lines.push(
+          "İŞTEN ÇIKIŞ RAPORU - İŞVEREN FESHİ (KOD 04 / KOD 17)",
+          "============================================================",
+          "[GÜN BAZLI SÜRE VE BRÜT ÜCRET]",
+          `- İşe Giriş / Çıkış Tarihi        : ${startStr || "-"} / ${endStr || "-"}`,
+          `- Toplam Çalışma Günü             : ${calismaGunu} gün (${kidemYili.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} yıl)`,
+          `- Yasal İhbar Süresi              : ${ihbarHaftasi} hafta (${ihbarGun} gün)`,
+          `- Net Maaş / Kur                  : ${usd(maasUsd)} / ${kur.toLocaleString("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} TL`,
+          `- Hesaplanan Aylık Brüt Ücret     : ${tl(brut)}`,
+          `- Kıdem Tazminatı Tavanı          : ${tl(tavan)}`,
+          "",
+          "[TAZMİNAT VE ALACAK KALEMLERİ]",
+          `- Kıdem Tazminatı (Net)           : ${tl(kidemNet)} (Brüt: ${tl(kidemBrut)} | DV: ${tl(kidemDv)})`,
+          `- İhbar Tazminatı (Net)           : ${tl(ihbarNet)} (Brüt: ${tl(ihbarBrut)} | ${ihbarGun} gün)`,
+          `- Kalan Yıllık İzin Ücreti (Net)  : ${tl(izinNet)} (Brüt: ${tl(izinBrut)} | ${izinGun} gün)`,
+          `- Son Maaş (Net)                  : ${tl(sonMaasNet)}`,
+          `- Birikmiş Yemek Parası (Sodexo)  : ${tl(yemekAlacakNet)} (${yanHakGun} gün | sonraki maaşla ödenen)`,
+          `- Birikmiş Yakıt / Ulaşım Net     : ${tl(yakitAlacakNet)} (${yanHakGun} gün | sonraki maaşla ödenen)`,
+          `- Temel Alacak Toplamı            : ${tl(temelAlacakToplam)}`,
+          "",
+          "[İŞSİZLİK MAAŞI VE GSS DURUMU]",
+          `- Aylık İşsizlik Maaşı            : ${tl(issizlikAylik)}`,
+          `- 10 Ay Toplam İşsizlik Hakkı     : ${tl(issizlikToplamHak)}`,
+          `- Aylık / 10 Ay GSS Yükü          : ${tl(0)} / ${tl(gssToplamYuk)} (İşsizlik süresinde GSS muaf)`,
+          `- Genel Net Toplam (Alacak+10 Ay) : ${tl(genelNetToplam)}`
+        );
+      } else {
+        const issizlikKayip10Ay = issizlikAylik * CONFIG.issizlikAySayisi;
+        const gssKayip10Ay = gssAylik * CONFIG.gssAySayisi;
+        const toplamKayip = issizlikKayip10Ay + gssKayip10Ay;
+
+        setText("cikisMainTitle", "Temel Alacak Toplamı (Kod 22)");
+        setText("cikisMainOut", tl(temelAlacakToplam));
+        if (sideEl) {
+          sideEl.className = "pill warn";
+          sideEl.textContent = `10 Ay Kayıp (İşsizlik+GSS): ${tl(toplamKayip)}`;
+        }
+
+        lines.push(
+          "İŞTEN ÇIKIŞ RAPORU - İKALE / ANLAŞMALI AYRILIK (KOD 22)",
+          "============================================================",
+          "[GÜN BAZLI SÜRE VE BRÜT ÜCRET]",
+          `- İşe Giriş / Çıkış Tarihi        : ${startStr || "-"} / ${endStr || "-"}`,
+          `- Toplam Çalışma Günü             : ${calismaGunu} gün (${kidemYili.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} yıl)`,
+          `- Yasal İhbar Süresi              : ${ihbarHaftasi} hafta (${ihbarGun} gün)`,
+          `- Net Maaş / Kur                  : ${usd(maasUsd)} / ${kur.toLocaleString("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} TL`,
+          `- Hesaplanan Aylık Brüt Ücret     : ${tl(brut)}`,
+          `- Kıdem Tazminatı Tavanı          : ${tl(tavan)}`,
+          "",
+          "[TAZMİNAT VE ALACAK KALEMLERİ]",
+          `- Kıdem Tazminatı (Net)           : ${tl(kidemNet)} (Brüt: ${tl(kidemBrut)} | DV: ${tl(kidemDv)})`,
+          `- İhbar Tazminatı (Net)           : ${tl(ihbarNet)} (Brüt: ${tl(ihbarBrut)} | ${ihbarGun} gün)`,
+          `- Kalan Yıllık İzin Ücreti (Net)  : ${tl(izinNet)} (Brüt: ${tl(izinBrut)} | ${izinGun} gün)`,
+          `- Son Maaş (Net)                  : ${tl(sonMaasNet)}`,
+          `- Birikmiş Yemek Parası (Sodexo)  : ${tl(yemekAlacakNet)} (${yanHakGun} gün | sonraki maaşla ödenen)`,
+          `- Birikmiş Yakıt / Ulaşım Net     : ${tl(yakitAlacakNet)} (${yanHakGun} gün | sonraki maaşla ödenen)`,
+          `- Temel Alacak Toplamı            : ${tl(temelAlacakToplam)}`,
+          "",
+          "[İKALE İŞSİZLİK VE GSS KAYIP HESABI]",
+          `- Aylık İşsizlik Maaşı Kaybı      : ${tl(issizlikAylik)} (İkale nedeniyle 0 TL alınır)`,
+          `- 10 Ay Toplam İşsizlik Kaybı     : ${tl(issizlikKayip10Ay)}`,
+          `- Aylık GSS Prim Yükü             : ${tl(gssAylik)}`,
+          `- 10 Ay Toplam GSS Prim Yükü      : ${tl(gssKayip10Ay)}`,
+          `- Toplam Kayıp (10 Ay İşsizlik+GSS): ${tl(toplamKayip)}`
+        );
+      }
+
+      setText("cikisReport", lines.join("\n"));
+    }
+
+    calculateBordro();
+    calculateCikis();
+  </script>
+</body>
+</html>
